@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Erupify · Pricing Calculator</title>
+<style>
+  :root{
+    --bg:#0a0a0a;--bg-2:#111;--surface:#161616;--surface-2:#1c1c1c;
+    --border:#2a2a2a;--border-2:#333;--text:#fff;--muted:#8a8a8a;--muted-2:#b3b3b3;
+    --accent:#ff8a1e;--accent-2:#ffb061;--accent-soft:rgba(255,138,30,.12);
+    --success:#22c55e;--danger:#ef4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Inter','Segoe UI',Tahoma,sans-serif}
+  body{min-height:100vh;background:radial-gradient(900px 500px at 85% -10%,rgba(255,138,30,.10),transparent 60%),radial-gradient(700px 400px at -10% 110%,rgba(255,138,30,.07),transparent 60%),var(--bg);color:var(--text);padding:24px}
+  html[dir="rtl"] body{font-family:'Cairo','Tajawal','Inter',sans-serif}
+
+  .nav{max-width:1280px;margin:0 auto 28px;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--border);gap:16px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}
+  .logo .bulb{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:#0a0a0a}
+  .logo small{color:var(--muted);font-size:.65rem;font-weight:600;letter-spacing:2px;display:block}
+  .nav-links{display:flex;gap:28px}
+  .nav-links a{color:var(--muted-2);text-decoration:none;font-size:.9rem;font-weight:500;transition:.2s}
+  .nav-links a:hover{color:var(--text)}
+  .nav-right{display:flex;align-items:center;gap:12px}
+  .lang-switch{display:flex;background:var(--bg-2);border:1px solid var(--border);border-radius:999px;padding:4px;gap:2px}
+  .lang-switch button{background:transparent;border:none;color:var(--muted-2);padding:6px 12px;border-radius:999px;font-size:.75rem;font-weight:700;cursor:pointer;transition:.2s;letter-spacing:.5px}
+  .lang-switch button.active{background:var(--accent);color:#0a0a0a}
+  .nav-cta{background:var(--accent);color:#0a0a0a;border:none;padding:10px 22px;border-radius:999px;font-weight:700;font-size:.9rem;cursor:pointer;transition:.2s}
+  .nav-cta:hover{background:var(--accent-2);transform:translateY(-1px)}
+
+  .hero{text-align:center;max-width:760px;margin:0 auto 36px}
+  .hero h1{font-size:2.2rem;font-weight:800;letter-spacing:-.5px;margin-bottom:12px}
+  .hero p{color:var(--muted-2);font-size:1rem;line-height:1.7}
+
+  .shell{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:380px 1fr;gap:20px}
+  .sidebar{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:28px;height:fit-content;position:sticky;top:20px}
+  .sidebar .title{display:flex;align-items:center;gap:10px;font-size:1rem;font-weight:700;margin-bottom:6px}
+  .sidebar .title .dot{width:30px;height:30px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  .sidebar .subtitle{color:var(--muted);font-size:.85rem;line-height:1.6;margin-bottom:22px}
+
+  .field{margin-bottom:16px}
+  .field label{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted-2);margin-bottom:8px;font-weight:600}
+  .input-wrap{position:relative}
+  .input-wrap input{width:100%;padding:13px 16px;padding-inline-start:62px;background:var(--bg-2);color:var(--text);border:1px solid var(--border-2);border-radius:12px;font-size:1rem;font-weight:600;outline:none;transition:.2s}
+  .input-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .input-wrap .suffix{position:absolute;inset-inline-start:10px;top:50%;transform:translateY(-50%);color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:6px;font-weight:700;font-size:.75rem}
+  .select-wrap select{width:100%;padding:13px 16px;background:var(--bg-2);color:var(--text);border:1px solid var(--border-2);border-radius:12px;font-size:.95rem;font-weight:600;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none}
+  .select-wrap{position:relative}
+  .select-wrap::after{content:"▾";position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);color:var(--accent);pointer-events:none;font-size:.8rem}
+  .select-wrap select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .select-wrap select option{background:var(--bg-2);color:var(--text)}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  .btn{width:100%;margin-top:6px;padding:14px;background:var(--accent);color:#0a0a0a;border:none;border-radius:12px;font-size:.95rem;font-weight:800;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn:hover{background:var(--accent-2);transform:translateY(-2px);box-shadow:0 14px 30px rgba(255,138,30,.25)}
+
+  .main{display:flex;flex-direction:column;gap:18px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 20px;gap:12px;flex-wrap:wrap}
+  .topbar h2{font-size:1rem;font-weight:700;display:flex;align-items:center;gap:10px}
+  .topbar h2 .ic{width:32px;height:32px;border-radius:8px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--bg-2);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:.75rem;font-weight:600;color:var(--muted-2);display:flex;align-items:center;gap:6px}
+  .chip b{color:var(--accent)}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;transition:.25s;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:12px;min-height:130px}
+  .kpi:hover{border-color:var(--border-2);transform:translateY(-2px)}
+  .kpi.featured{border-color:var(--accent);background:linear-gradient(180deg,rgba(255,138,30,.08),var(--surface) 70%)}
+  .kpi.featured::before{content:attr(data-badge);position:absolute;top:-1px;right:50%;transform:translate(50%,-50%);background:var(--accent);color:#0a0a0a;padding:4px 12px;border-radius:999px;font-size:.62rem;font-weight:800;letter-spacing:.5px}
+  .kpi .head{display:flex;align-items:center;justify-content:space-between}
+  .kpi .ic{width:38px;height:38px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  .kpi.featured .ic{background:var(--accent);color:#0a0a0a}
+  .kpi .label{font-size:.78rem;color:var(--muted);font-weight:600}
+  .kpi .value{font-size:1.6rem;font-weight:800;color:var(--text);line-height:1.1;letter-spacing:-.5px}
+  .kpi.featured .value{color:var(--accent)}
+  .kpi .unit{font-size:.8rem;color:var(--muted);margin-inline-start:4px;font-weight:600}
+  .kpi .sub{font-size:.72rem;color:var(--muted);font-weight:500}
+
+  .summary{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+  .summary .left{display:flex;align-items:center;gap:14px}
+  .summary .ic{width:48px;height:48px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+  .summary .t1{font-size:.78rem;color:var(--muted);font-weight:600}
+  .summary .t2{font-size:1rem;color:var(--text);font-weight:700;margin-top:2px}
+  .summary .saved{background:var(--accent);color:#0a0a0a;padding:14px 22px;border-radius:12px;font-weight:800;font-size:1.05rem;box-shadow:0 12px 30px rgba(255,138,30,.25)}
+
+  @media(max-width:1024px){.shell{grid-template-columns:1fr}.sidebar{position:static}.grid{grid-template-columns:repeat(2,1fr)}.nav-links{display:none}}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}.summary{grid-template-columns:1fr}.summary .saved{text-align:center}.hero h1{font-size:1.6rem}}
+
+  svg.i{width:18px;height:18px;stroke-width:2;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  svg.i-lg{width:22px;height:22px}
+  svg.i-sm{width:14px;height:14px}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1.5 1.7 1.5 2.5v.5h5v-.5c0-.8.7-1.7 1.5-2.5A6 6 0 0 0 12 3z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2H5a2 2 0 0 0-2 2V7z"/><path d="M3 11h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"/><circle cx="16" cy="15" r="1.2"/></symbol>
+  <symbol id="i-percent" viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></symbol>
+  <symbol id="i-trending-down" viewBox="0 0 24 24"><polyline points="3 7 10 14 14 10 21 17"/><polyline points="15 17 21 17 21 11"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="8" rx="6" ry="3"/><path d="M3 8v4c0 1.7 2.7 3 6 3s6-1.3 6-3V8"/><ellipse cx="15" cy="14" rx="6" ry="3"/><path d="M9 14v4c0 1.7 2.7 3 6 3s6-1.3 6-3v-4"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5z"/><polyline points="14 3 14 8 19 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></symbol>
+  <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></symbol>
+  <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3"/><circle cx="9" cy="13" r=".8"/><circle cx="12" cy="13" r=".8"/><circle cx="15" cy="13" r=".8"/><circle cx="9" cy="17" r=".8"/><circle cx="12" cy="17" r=".8"/><circle cx="15" cy="17" r=".8"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v3a3 3 0 0 1-3 3M7 5H4v3a3 3 0 0 0 3 3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+</svg>
+
+<nav class="nav">
+  <div class="logo">
+    <div class="bulb"><svg class="i" style="color:#0a0a0a"><use href="#i-bulb"/></svg></div>
+    <div>erupify<small>AGENCY</small></div>
+  </div>
+  <div class="nav-links">
+    <a href="#" data-i18n="nav.problem">The Problem</a>
+    <a href="#" data-i18n="nav.solution">Solution</a>
+    <a href="#" data-i18n="nav.how">How It Works</a>
+    <a href="#" data-i18n="nav.pricing">Pricing</a>
+  </div>
+  <div class="nav-right">
+    <div class="lang-switch" id="langSwitch">
+      <button data-lang="en">EN</button>
+      <button data-lang="fr">FR</button>
+      <button data-lang="ar">AR</button>
+    </div>
+    <button class="nav-cta" data-i18n="nav.cta">Get Started</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1 data-i18n="hero.title">Pricing Calculator</h1>
+  <p data-i18n="hero.subtitle">Enter the monthly price, discount and VAT — the dashboard computes monthly, yearly, HT, TTC and VAT amount in real time.</p>
+</section>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="title"><span class="dot"><svg class="i"><use href="#i-calc"/></svg></span> <span data-i18n="side.inputs">Inputs</span></div>
+    <div class="subtitle" data-i18n="side.sub">Enter values and watch results update in real time.</div>
+
+    <div class="field">
+      <label><svg class="i-sm i"><use href="#i-wallet"/></svg> <span data-i18n="side.price">Original monthly price</span></label>
+      <div class="input-wrap">
+        <input type="number" id="price" placeholder="0.00" value="1000" min="0" step="0.01"/>
+        <span class="suffix" id="priceSuffix">USD</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label><svg class="i-sm i"><use href="#i-coins"/></svg> <span data-i18n="side.currency">Currency</span></label>
+      <div class="select-wrap">
+        <select id="currency"></select>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label><svg class="i-sm i"><use href="#i-percent"/></svg> <span data-i18n="side.discount">Discount</span></label>
+        <div class="input-wrap">
+          <input type="number" id="discount" placeholder="0" value="20" min="0" max="100" step="0.1"/>
+          <span class="suffix">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <label><svg class="i-sm i"><use href="#i-receipt"/></svg> <span data-i18n="side.vat">VAT rate</span></label>
+        <div class="input-wrap">
+          <input type="number" id="tva" value="20" min="0" max="100" step="0.1"/>
+          <span class="suffix">%</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="calculate()">
+      <svg class="i" style="color:#0a0a0a"><use href="#i-bolt"/></svg>
+      <span data-i18n="side.btn">Calculate now</span>
+    </button>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h2><span class="ic"><svg class="i"><use href="#i-dashboard"/></svg></span> <span data-i18n="top.title">Results dashboard</span></h2>
+      <div class="chips">
+        <span class="chip"><svg class="i-sm i"><use href="#i-percent"/></svg> <span data-i18n="top.disc">Discount</span> : <b id="chipDisc">20%</b></span>
+        <span class="chip"><svg class="i-sm i"><use href="#i-receipt"/></svg> <span data-i18n="top.vat">VAT</span> : <b id="chipTva">20%</b></span>
+        <span class="chip"><svg class="i-sm i"><use href="#i-check"/></svg> <span data-i18n="top.cur">Currency</span> : <b id="chipCur">USD</b></span>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="kpi">
+        <div class="head"><div class="label" data-i18n="kpi.monthly">Monthly price</div><div class="ic"><svg class="i"><use href="#i-calendar"/></svg></div></div>
+        <div class="value"><span id="monthly">0.00</span><span class="unit cur">USD</span></div>
+        <div class="sub" data-i18n="kpi.monthlySub">Original monthly amount</div>
+      </div>
+      <div class="kpi">
+        <div class="head"><div class="label" data-i18n="kpi.yearly">Yearly price (×12)</div><div class="ic"><svg class="i"><use href="#i-calendar"/></svg></div></div>
+        <div class="value"><span id="yearly">0.00</span><span class="unit cur">USD</span></div>
+        <div class="sub" data-i18n="kpi.yearlySub">Before applying discount</div>
+      </div>
+      <div class="kpi">
+        <div class="head"><div class="label" data-i18n="kpi.discount">Discount amount</div><div class="ic"><svg class="i"><use href="#i-trending-down"/></svg></div></div>
+        <div class="value"><span id="discountAmount">0.00</span><span class="unit cur">USD</span></div>
+        <div class="sub" data-i18n="kpi.discountSub">Difference before vs after</div>
+      </div>
+      <div class="kpi">
+        <div class="head"><div class="label" data-i18n="kpi.ht">HT amount (yearly)</div><div class="ic"><svg class="i"><use href="#i-file-text"/></svg></div></div>
+        <div class="value"><span id="ht">0.00</span><span class="unit cur">USD</span></div>
+        <div class="sub" data-i18n="kpi.htSub">Excluding VAT</div>
+      </div>
+      <div class="kpi">
+        <div class="head"><div class="label" data-i18n="kpi.vat">VAT amount</div><div class="ic"><svg class="i"><use href="#i-receipt"/></svg></div></div>
+        <div class="value"><span id="tvaAmount">0.00</span><span class="unit cur">USD</span></div>
+        <div class="sub" data-i18n="kpi.vatSub">How much you will pay in VAT</div>
+      </div>
+      <div class="kpi featured" id="ttcCard" data-badge="MOST IMPORTANT">
+        <div class="head"><div class="label" data-i18n="kpi.ttc">TTC amount (yearly)</div><div class="ic"><svg class="i"><use href="#i-coins"/></svg></div></div>
+        <div class="value"><span id="ttc">0.00</span><span class="unit cur">USD</span></div>
+        <div class="sub" data-i18n="kpi.ttcSub">Final price after discount</div>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="left">
+        <div class="ic"><svg class="i i-lg"><use href="#i-trophy"/></svg></div>
+        <div>
+          <div class="t1" data-i18n="sum.t1">Yearly savings</div>
+          <div class="t2" data-i18n="sum.t2">What you save from the discount this year</div>
+        </div>
+      </div>
+      <div class="saved" id="saved">0.00 USD</div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const CURRENCIES = [
+    {code:'USD',flag:'🇺🇸'},{code:'EUR',flag:'🇪🇺'},{code:'GBP',flag:'🇬🇧'},
+    {code:'CAD',flag:'🇨🇦'},{code:'MAD',flag:'🇲🇦'},{code:'AED',flag:'🇦🇪'},
+    {code:'SAR',flag:'🇸🇦'},{code:'QAR',flag:'🇶🇦'},{code:'TND',flag:'🇹🇳'},
+    {code:'DZD',flag:'🇩🇿'},{code:'EGP',flag:'🇪🇬'},{code:'TRY',flag:'🇹🇷'}
+  ];
+
+  const I18N = {
+    en: {
+      dir:'ltr', locale:'en-US', badge:'MOST IMPORTANT',
+      'nav.problem':'The Problem','nav.solution':'Solution','nav.how':'How It Works','nav.pricing':'Pricing','nav.cta':'Get Started',
+      'hero.title':'Pricing Calculator',
+      'hero.subtitle':'Enter the monthly price, discount and VAT — the dashboard computes monthly, yearly, HT, TTC and VAT amount in real time.',
+      'side.inputs':'Inputs','side.sub':'Enter values and watch results update in real time.',
+      'side.price':'Original monthly price','side.currency':'Currency','side.discount':'Discount','side.vat':'VAT rate','side.btn':'Calculate now',
+      'top.title':'Results dashboard','top.disc':'Discount','top.vat':'VAT','top.cur':'Currency',
+      'kpi.monthly':'Monthly price','kpi.monthlySub':'Original monthly amount',
+      'kpi.yearly':'Yearly price (×12)','kpi.yearlySub':'Before applying discount',
+      'kpi.discount':'Discount amount','kpi.discountSub':'Difference before vs after',
+      'kpi.ht':'HT amount (yearly)','kpi.htSub':'Excluding VAT',
+      'kpi.vat':'VAT amount','kpi.vatSub':'How much you will pay in VAT',
+      'kpi.ttc':'TTC amount (yearly)','kpi.ttcSub':'Final price after discount',
+      'sum.t1':'Yearly savings','sum.t2':'What you save from the discount this year',
+      curLabels:{USD:'US Dollar',EUR:'Euro',GBP:'British Pound',CAD:'Canadian Dollar',MAD:'Moroccan Dirham',AED:'UAE Dirham',SAR:'Saudi Riyal',QAR:'Qatari Riyal',TND:'Tunisian Dinar',DZD:'Algerian Dinar',EGP:'Egyptian Pound',TRY:'Turkish Lira'}
+    },
+    fr: {
+      dir:'ltr', locale:'fr-FR', badge:'LE PLUS IMPORTANT',
+      'nav.problem':'Le Problème','nav.solution':'Solution','nav.how':'Fonctionnement','nav.pricing':'Tarifs','nav.cta':'Commencer',
+      'hero.title':'Calculateur de Prix',
+      'hero.subtitle':"Saisissez le prix mensuel, la remise et la TVA — le tableau de bord calcule le mensuel, l'annuel, HT, TTC et le montant de TVA en temps réel.",
+      'side.inputs':'Paramètres','side.sub':'Saisissez les valeurs, les résultats se mettent à jour en temps réel.',
+      'side.price':'Prix mensuel d\'origine','side.currency':'Devise','side.discount':'Remise','side.vat':'Taux de TVA','side.btn':'Calculer',
+      'top.title':'Tableau des résultats','top.disc':'Remise','top.vat':'TVA','top.cur':'Devise',
+      'kpi.monthly':'Prix mensuel','kpi.monthlySub':'Montant mensuel d\'origine',
+      'kpi.yearly':'Prix annuel (×12)','kpi.yearlySub':'Avant remise',
+      'kpi.discount':'Montant de la remise','kpi.discountSub':'Différence avant / après',
+      'kpi.ht':'Montant HT (annuel)','kpi.htSub':'Hors TVA',
+      'kpi.vat':'Montant de TVA','kpi.vatSub':'Ce que vous paierez en TVA',
+      'kpi.ttc':'Montant TTC (annuel)','kpi.ttcSub':'Prix final après remise',
+      'sum.t1':'Économies annuelles','sum.t2':'Ce que vous économisez grâce à la remise cette année',
+      curLabels:{USD:'Dollar américain',EUR:'Euro',GBP:'Livre sterling',CAD:'Dollar canadien',MAD:'Dirham marocain',AED:'Dirham émirati',SAR:'Riyal saoudien',QAR:'Riyal qatari',TND:'Dinar tunisien',DZD:'Dinar algérien',EGP:'Livre égyptienne',TRY:'Livre turque'}
+    },
+    ar: {
+      dir:'rtl', locale:'ar', badge:'الأهم',
+      'nav.problem':'المشكل','nav.solution':'الحل','nav.how':'كيفاش كيخدم','nav.pricing':'الأثمنة','nav.cta':'ابدأ الآن',
+      'hero.title':'حاسبة الأثمنة',
+      'hero.subtitle':'دخّل الثمن الشهري، نسبة التخفيض و TVA — و الداشبورد كيحسب ليك الشهري، السنوي، HT، TTC و مبلغ TVA تلقائياً.',
+      'side.inputs':'المعطيات','side.sub':'دخّل المعلومات و النتائج كتتحدّث في الوقت الحقيقي.',
+      'side.price':'الثمن الشهري الأصلي','side.currency':'العملة','side.discount':'التخفيض','side.vat':'نسبة TVA','side.btn':'احسب الآن',
+      'top.title':'لوحة النتائج','top.disc':'تخفيض','top.vat':'TVA','top.cur':'العملة',
+      'kpi.monthly':'الثمن في الشهر','kpi.monthlySub':'المبلغ الشهري الأصلي',
+      'kpi.yearly':'الثمن في العام (×12)','kpi.yearlySub':'قبل تطبيق التخفيض',
+      'kpi.discount':'مبلغ التخفيض','kpi.discountSub':'الفرق ما بين قبل و بعد',
+      'kpi.ht':'المونطو HT (سنوي)','kpi.htSub':'بدون TVA',
+      'kpi.vat':'مبلغ TVA','kpi.vatSub':'شحال غادي تخلص في TVA',
+      'kpi.ttc':'المونطو TTC (سنوي)','kpi.ttcSub':'الثمن النهائي بعد التخفيض',
+      'sum.t1':'الربح السنوي','sum.t2':'ربحتي من التخفيض هاد السنة',
+      curLabels:{USD:'دولار أمريكي',EUR:'يورو',GBP:'جنيه إسترليني',CAD:'دولار كندي',MAD:'درهم مغربي',AED:'درهم إماراتي',SAR:'ريال سعودي',QAR:'ريال قطري',TND:'دينار تونسي',DZD:'دينار جزائري',EGP:'جنيه مصري',TRY:'ليرة تركية'}
+    }
+  };
+
+  let currentLang = 'en';
+
+  function buildCurrencyOptions(){
+    const sel = document.getElementById('currency');
+    const prev = sel.value || 'USD';
+    const labels = I18N[currentLang].curLabels;
+    sel.innerHTML = CURRENCIES.map(c => `<option value="${c.code}">${c.flag} ${labels[c.code]} (${c.code})</option>`).join('');
+    sel.value = prev;
+  }
+
+  function applyLang(lang){
+    currentLang = lang;
+    const dict = I18N[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dict.dir;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if(dict[key]) el.textContent = dict[key];
+    });
+    document.getElementById('ttcCard').setAttribute('data-badge', dict.badge);
+    document.querySelectorAll('#langSwitch button').forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+    buildCurrencyOptions();
+    calculate();
+  }
+
+  function fmt(n){
+    return n.toLocaleString(I18N[currentLang].locale,{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+
+  function calculate(){
+    const monthlyPrice = parseFloat(document.getElementById('price').value) || 0;
+    const discount = parseFloat(document.getElementById('discount').value) || 0;
+    const tva = parseFloat(document.getElementById('tva').value) || 0;
+    const currency = document.getElementById('currency').value || 'USD';
+
+    const yearlyPrice    = monthlyPrice * 12;
+    const discountAmount = yearlyPrice * discount / 100;
+    const ttc            = yearlyPrice - discountAmount;
+    const ht             = ttc / (1 + tva/100);
+    const tvaAmount      = ttc - ht;
+
+    document.getElementById('monthly').textContent        = fmt(monthlyPrice);
+    document.getElementById('yearly').textContent         = fmt(yearlyPrice);
+    document.getElementById('discountAmount').textContent = fmt(discountAmount);
+    document.getElementById('ht').textContent             = fmt(ht);
+    document.getElementById('tvaAmount').textContent      = fmt(tvaAmount);
+    document.getElementById('ttc').textContent            = fmt(ttc);
+    document.getElementById('saved').textContent          = fmt(discountAmount) + ' ' + currency;
+
+    document.querySelectorAll('.cur').forEach(el => el.textContent = currency);
+    document.getElementById('priceSuffix').textContent = currency;
+    document.getElementById('chipCur').textContent = currency;
+    document.getElementById('chipDisc').textContent = (discount||0) + '%';
+    document.getElementById('chipTva').textContent  = (tva||0) + '%';
+  }
+
+  document.querySelectorAll('#langSwitch button').forEach(b => {
+    b.addEventListener('click', () => applyLang(b.dataset.lang));
+  });
+
+  ['price','discount','tva','currency'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', calculate);
+    document.getElementById(id).addEventListener('change', calculate);
+  });
+
+  applyLang('en');
+</script>
+</body>
+</html>
